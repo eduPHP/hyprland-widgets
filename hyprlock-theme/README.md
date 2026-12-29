@@ -1,9 +1,10 @@
 # hyprlock-theme
 
-The [hyprlock](https://github.com/hyprwm/hyprlock) lock screen in the [hypr-ui](../hypr-ui) look, to
-match [hyprlogin](../hyprlogin): the same clock and date over the blurred, dimmed Omarchy wallpaper, the
-same top strip, and your avatar, name and password field sitting straight on the wallpaper. It follows
-the Omarchy theme: `omarchy-theme set gruvbox` changes the next lock too.
+The [hyprlock](https://github.com/hyprwm/hyprlock) lock screen in the [hypr-ui](../hypr-ui) look, to match
+[hyprlogin](../hyprlogin): the same clock and date over the dimmed Omarchy wallpaper (blurred only lightly
+here, so you can still tell what it is; hyprlogin blurs it more), the same top strip, and your avatar, name
+and password field sitting straight on the wallpaper. It follows the Omarchy theme: `omarchy-theme set
+gruvbox` changes the next lock too.
 
 ![hyprlock-theme on Tokyo Night](../docs/screenshots/hyprlock.png)
 
@@ -20,7 +21,7 @@ On the 2560×1080 ultrawide everything keeps its size and stays centred; the scr
 
 ## What's on it
 
-- **Clock and date** in JetBrainsMono Nerd Font (the clock in Light), with a soft shadow.
+- **Clock and date** in JetBrainsMono Nerd Font (the clock in Light), with a faint shadow.
 - **Avatar, name, `user@host`**: `~/.face` in a circle with the theme's frame colour (your initial on a
   tile if there is no `~/.face`), the full name from your account.
 - **The password field**: outline in the accent colour; orange while caps lock is on, green while it
@@ -64,6 +65,10 @@ palette first. The Omarchy theme's own `hyprlock.conf` colours aren't used.
 Sizes are hypr-ui px × 1.2, the scale hyprlogin draws at on a 1080 px tall screen, so the two screens
 line up (`HYPRLOCK_THEME_SCALE` changes it). The layout and sizes live in `hyprlock-theme`'s
 `conf_text()`; edit them there rather than in the generated file, which every theme change rewrites.
+
+`BLUR` and `SHADOW_DARK` / `SHADOW_LIGHT` at the top of `hyprlock-theme` set how blurred the wallpaper is
+and how strong the shadows are; run `hyprlock-theme sync` after changing them. The shadow strength goes
+into `shadow_boost`, because hyprlock 0.9.2 ignores the alpha of `shadow_color`.
 
 The strip, the caps line and the "locked at" line are hyprlock `cmd[]` labels running [`bits`](bits), a
 small sh script that reads `/sys` (caps LED, battery) and `hyprctl devices` (layout).
