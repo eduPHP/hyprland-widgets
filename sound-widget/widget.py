@@ -6,6 +6,7 @@ import json
 import math
 import os
 import queue
+import shutil
 import socket
 import subprocess
 import threading
@@ -388,7 +389,9 @@ class Panel(Gtk.ApplicationWindow):
         # output tab: hyprspot strip + applications · input tab: processing + recording apps
         self.apps_count = label("", "section-meta", xalign=1.0)
         self.apps = vbox(2)
-        self.out_extra = vbox(4, self._build_spot(),
+        strip = self._build_spot()
+        strip.set_visible(shutil.which(spot.CTL) is not None)  # only for those who have hyprspot
+        self.out_extra = vbox(4, strip,
                               hbox(0, label("APPLICATIONS", "section", hexpand=True), self.apps_count, margin_top=8),
                               self.apps)
         self.procs: dict[str, Gtk.Switch] = {}

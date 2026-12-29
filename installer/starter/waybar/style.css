@@ -1,0 +1,30 @@
+@import url("hyprland-widgets.css");
+
+* {
+  background-color: @background;
+  color: @foreground;
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+  font-family: 'JetBrainsMono Nerd Font';
+  font-size: 12px;
+}
+
+.modules-left { margin-left: 8px; }
+.modules-right { margin-right: 8px; }
+
+#workspaces button {
+  all: initial;
+  padding: 0 6px;
+  margin: 0 1.5px;
+  min-width: 9px;
+  color: @foreground;
+  font-family: 'JetBrainsMono Nerd Font';
+}
+#workspaces button.empty { opacity: 0.5; }
+
+#cpu, #battery, #custom-menu, #bluetooth, #tray { min-width: 12px; margin: 0 7.5px; }
+#custom-menu { margin: 0 8px 0 0; font-size: 14px; }
+#battery.warning { color: @yellow; }
+#battery.critical { color: @red; }
+tooltip { padding: 2px; }

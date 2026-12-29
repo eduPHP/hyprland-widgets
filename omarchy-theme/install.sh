@@ -20,6 +20,20 @@ if [[ ! -d $THEMES || ${1:-} == --update ]]; then
   echo "$(ls "$THEMES" | wc -l) themes in $THEMES"
 fi
 
+# Omarchy keeps the wallpapers in a repository of their own (since November 2026)
+if ! compgen -G "$THEMES/*/backgrounds/*" >/dev/null; then
+  walls=$(mktemp -d)
+  trap 'rm -rf "${tmp:-}" "$walls"' EXIT
+  echo "fetching the wallpapers (170 MB)..."
+  git clone -q --depth 1 https://github.com/omacom/omarchy-themes-backgrounds.git "$walls/bg"
+  for d in "$THEMES"/*/; do
+    src=$walls/bg/$(basename "$d")
+    [[ -d $src ]] && mkdir -p "$d/backgrounds" && cp "$src"/* "$d/backgrounds/"
+  done
+  rm -rf "$walls"
+  echo "$(ls "$THEMES"/*/backgrounds/* | wc -l) wallpapers"
+fi
+
 mkdir -p "$BIN" ~/.config/omarchy/themes ~/.config/omarchy/themed ~/.config/omarchy/hooks/theme-set.d
 link() {  # link NAME TARGET, keeping a non-link file that is already there
   local dst=$BIN/$1

@@ -64,8 +64,8 @@ sudo hyprlogin/install.sh --keymap br       # --keymap: the layout weston uses f
 3. copies `~/.face` to `/var/lib/AccountsService/icons/<you>` if you have no login avatar yet
    (your home is `750`, so SDDM can't read `~/.face` itself);
 4. links `hyprlogin` as an omarchy-theme hook (`~/.config/omarchy/hooks/theme-set.d/hyprlogin`) and into `~/.local/bin`;
-5. writes `/etc/sddm.conf.d/20-hyprlogin.conf` with `[Theme] Current=hyprlogin`. It sorts after
-   `10-hyprland.conf`, so it wins without editing that file. With `--keymap`, it also points weston at
+5. writes `/etc/sddm.conf.d/90-hyprlogin.conf` with `[Theme] Current=hyprlogin`. It sorts after
+   the others (Ubuntu's sddm brings a `50-ubuntu-budgie.conf`), so it wins without editing them. With `--keymap`, it also points weston at
    `/etc/sddm/hyprlogin-weston.ini` (`[keyboard] keymap_layout=…`); without it, weston types in `us`.
 
 `sudo hyprlogin/install.sh --uninstall` removes all of it except the avatar; SDDM falls back to the theme

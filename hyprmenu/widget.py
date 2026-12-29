@@ -388,7 +388,7 @@ class Menu(Gtk.ApplicationWindow):
 
         # footer: power row, key hints (or a status line)
         power = hbox(4)
-        for icon, text_, cmd, confirm in (("system-lock-screen-symbolic", "Lock", "omarchy-system-lock", False),
+        for icon, text_, cmd, confirm in (("system-lock-screen-symbolic", "Lock", mn.LOCK, False),
                                           ("weather-clear-night-symbolic", "Suspend", "systemctl suspend", False),
                                           ("system-reboot-symbolic", "Restart", "systemctl reboot", True),
                                           ("system-shutdown-symbolic", "Shut down", "systemctl poweroff", True)):

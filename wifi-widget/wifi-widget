@@ -57,7 +57,11 @@ def status():
     is_open = OPEN_FLAG.exists()
     out = {"text": "", "class": [], "tooltip": ""}
     dev = nm.wifi_device()
-    if not dev or not nm.wifi_enabled():
+    wired = None if dev and not nm.wifi_enabled() else nm.wired_device()  # radio off by hand still reads "off"
+    if not dev and wired:
+        out.update(text="\U000f0200", tooltip=f"network cable · {wired}")
+        out["class"].append("connected")
+    elif not dev or not nm.wifi_enabled():
         out.update(text="󰖪 off", tooltip="wifi radio off · middle-click to turn on")
         out["class"].append("off")
     else:
@@ -66,6 +70,9 @@ def status():
         if state.startswith("connecting") or state in ("prepare", "config", "ip-config", "ip-check", "need-auth"):
             out.update(text="󰑓 joining…", tooltip="associating…")
             out["class"].append("associating")
+        elif not link and wired:
+            out.update(text="\U000f0200", tooltip=f"network cable · {wired}\nwifi not connected · click to pick a network")
+            out["class"].append("connected")
         elif not link:
             out.update(text="󰖪 offline", tooltip="not connected · click to pick a network")
             out["class"].append("disconnected")

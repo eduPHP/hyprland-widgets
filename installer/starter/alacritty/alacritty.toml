@@ -1,0 +1,12 @@
+# Written once by hyprland-widgets' install.sh. It is yours to edit from now on.
+[general]
+import = ["~/.config/omarchy/current/theme/alacritty.toml"]
+
+[window]
+padding = { x = 14, y = 14 }
+decorations = "None"
+opacity = 0.97
+
+[font]
+normal = { family = "JetBrainsMono Nerd Font" }
+size = 10

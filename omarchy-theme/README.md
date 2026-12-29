@@ -19,7 +19,7 @@ omarchy-theme-menu              # the hyprtheme picker (Super+Ctrl+Shift+Space),
 
 ```bash
 ./install.sh            # fetches Omarchy's themes into ~/.local/share/omarchy/themes, links the commands
-./install.sh --update   # re-fetch the themes later
+./install.sh --update   # re-fetch the themes and wallpapers later
 omarchy-theme set tokyo-night
 ```
 

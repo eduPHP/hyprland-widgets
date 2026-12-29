@@ -166,6 +166,15 @@ def wifi_device() -> str | None:
     return None
 
 
+def wired_device() -> str | None:
+    """The network cable's device, when it is the one connected."""
+    for line in _nmcli("-t", "-f", "DEVICE,TYPE,STATE", "dev").splitlines():
+        dev, typ, state = (line.split(":") + ["", ""])[:3]
+        if typ == "ethernet" and state.startswith("connected"):
+            return dev
+    return None
+
+
 def device_state(dev: str) -> tuple[str, str]:
     """(state, connection name), e.g. ("connected", "Esuardo") or ("connecting (configuring)", "x")."""
     out = _nmcli("-g", "GENERAL.STATE,GENERAL.CONNECTION", "dev", "show", dev).splitlines()

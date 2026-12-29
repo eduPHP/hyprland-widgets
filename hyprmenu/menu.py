@@ -23,6 +23,8 @@ HERE = Path(__file__).resolve().parent
 USER_MENU = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "hyprmenu/menu.json"
 TERM = os.environ.get("HYPRMENU_TERMINAL", "alacritty")
 PKG = str(HERE / "bin/hyprmenu-pkg")
+# Omarchy's locker where there is one, else hyprlock itself (never two at once)
+LOCK = "omarchy-system-lock" if shutil.which("omarchy-system-lock") else "pidof hyprlock || hyprlock"
 
 
 def term(cmd: str, cls: str = "hyprmenu-term") -> str:
@@ -85,6 +87,7 @@ def tree() -> Node:
         N("Apps", "view-app-grid-symbolic", special="apps"),
         N("Learn", "help-browser-symbolic", children=[
             N("Keybindings", "input-keyboard-symbolic", "omarchy-menu-keybindings", keys="super K"),
+            N("Shortcuts on the empty desktop", "input-keyboard-symbolic", "hyprkeys toggle", widget=True),
             N("Omarchy manual", "accessories-dictionary-symbolic", web("https://learn.omacom.io/2/the-omarchy-manual")),
             N("Hyprland wiki", "accessories-dictionary-symbolic", web("https://wiki.hypr.land/")),
             N("Ubuntu help", "accessories-dictionary-symbolic", web("https://help.ubuntu.com/")),
@@ -165,7 +168,7 @@ def tree() -> Node:
           term("fastfetch") if shutil.which("fastfetch")
           else term("hostnamectl; echo; uname -srm; uptime -p"), needs=TERM),
         N("System", "system-shutdown-symbolic", children=[
-            N("Lock", "system-lock-screen-symbolic", "omarchy-system-lock", keys="super ^ L"),
+            N("Lock", "system-lock-screen-symbolic", LOCK, keys="super ^ L"),
             N("Suspend", "weather-clear-night-symbolic", "systemctl suspend"),
             N("Log out", "system-log-out-symbolic", "hyprctl dispatch exit", special="confirm"),
             N("Restart", "system-reboot-symbolic", "systemctl reboot", special="confirm"),

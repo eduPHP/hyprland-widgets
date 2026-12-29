@@ -1,0 +1,60 @@
+// hyprland-widgets: module definitions, pulled in by "include" in config.jsonc.
+// Written by its install.sh, which rewrites this file. A key you set in your own config wins.
+{
+  // calendar: the text comes from [format] waybar in ~/.config/hyprcal/config.toml
+  "custom/hyprcal": {
+    "exec": "$HOME/.local/bin/hyprcal --status",
+    "return-type": "json",
+    "restart-interval": 5,
+    "tooltip": true,
+    "on-click": "$HOME/.local/bin/hyprcal",
+    "on-click-right": "$HOME/.local/bin/hyprcal full"
+  },
+  // notification history (click), mako's do-not-disturb (right-click)
+  "custom/hyprbell": {
+    "exec": "$HOME/.local/bin/hyprbell --status",
+    "return-type": "json",
+    "restart-interval": 5,
+    "tooltip": true,
+    "on-click": "$HOME/.local/bin/hyprbell",
+    "on-click-right": "$HOME/.local/bin/hyprbell dnd"
+  },
+  "custom/wifi": {
+    "exec": "$HOME/.local/bin/wifi-widget --status",
+    "return-type": "json",
+    "interval": 5,
+    "signal": 9,
+    "tooltip": true,
+    "on-click": "$HOME/.local/bin/wifi-widget",
+    "on-click-middle": "$HOME/.local/bin/wifi-widget --radio-toggle",
+    "on-click-right": "$HOME/.local/bin/wifi-widget --rescan",
+    "on-scroll-up": "$HOME/.local/bin/wifi-widget --cycle up",
+    "on-scroll-down": "$HOME/.local/bin/wifi-widget --cycle down"
+  },
+  "custom/sound": {
+    "exec": "$HOME/.local/bin/sound-widget --status out",
+    "return-type": "json",
+    "interval": 2,
+    "signal": 10,
+    "tooltip": true,
+    "on-click": "$HOME/.local/bin/sound-widget",
+    "on-click-right": "$HOME/.local/bin/sound-widget mute",
+    "on-click-middle": "pavucontrol",
+    "on-scroll-up": "$HOME/.local/bin/sound-widget up",
+    "on-scroll-down": "$HOME/.local/bin/sound-widget down"
+  },
+  "custom/mic": {
+    "exec": "$HOME/.local/bin/sound-widget --status in",
+    "return-type": "json",
+    "interval": 2,
+    "signal": 10,
+    "tooltip": true,
+    "on-click": "$HOME/.local/bin/sound-widget open-in",
+    "on-click-middle": "$HOME/.local/bin/sound-widget mic-mute",
+    "on-scroll-up": "$HOME/.local/bin/sound-widget mic-up",
+    "on-scroll-down": "$HOME/.local/bin/sound-widget mic-down"
+  },
+  // the stock modules keep your format; these only add the click
+  "battery": { "on-click": "$HOME/.local/bin/hyprpower" },
+  "bluetooth": { "on-click": "$HOME/.local/bin/qs -c hyprbt ipc call bt toggle" }
+}

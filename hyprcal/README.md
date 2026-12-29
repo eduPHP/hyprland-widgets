@@ -39,7 +39,8 @@ Wired in: `~/.local/bin/hyprcal` (symlink), `exec-once = hyprcal --daemon` in
 
 ## Google Calendar
 
-Two ways per calendar, set in `[[google.calendars]]`:
+Two ways per calendar, set in `[[google.calendars]]` (the example config has it commented out, so a new
+install starts without an account):
 
 1. **`ics =`, no sign-in.** Google Calendar → settings → the calendar → *Secret address in iCal
    format*. Paste it as `ics = "https://calendar.google.com/calendar/ical/.../basic.ics"`.

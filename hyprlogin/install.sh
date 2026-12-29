@@ -3,7 +3,7 @@
 #
 #   sudo ./install.sh                  install and make it the active theme
 #   sudo ./install.sh --keymap br      also give the greeter (weston) your keyboard layout
-#   sudo ./install.sh --no-activate    install only; switch with /etc/sddm.conf.d/20-hyprlogin.conf later
+#   sudo ./install.sh --no-activate    install only; switch with /etc/sddm.conf.d/90-hyprlogin.conf later
 #   sudo ./install.sh --uninstall      remove it; SDDM goes back to the theme set in the other conf files
 #   ./install.sh --dry-run             print what it would do
 #
@@ -12,7 +12,7 @@
 #   /var/lib/hyprlogin/                    owned by you: colours + wallpaper that `hyprlogin sync` writes
 #                                          (theme.conf.user in the theme folder points here)
 #   /var/lib/AccountsService/icons/<you>   your ~/.face as the login avatar, only if there is none yet
-#   /etc/sddm.conf.d/20-hyprlogin.conf     [Theme] Current=hyprlogin (and the weston keymap, with --keymap)
+#   /etc/sddm.conf.d/90-hyprlogin.conf     [Theme] Current=hyprlogin (and the weston keymap, with --keymap)
 #   ~/.config/omarchy/hooks/theme-set.d/hyprlogin, ~/.local/bin/hyprlogin   links, as you
 set -euo pipefail
 
@@ -20,7 +20,8 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 DESTDIR=${DESTDIR:-}                  # for testing: install under another root
 THEME_DIR=$DESTDIR/usr/share/sddm/themes/hyprlogin
 STATE_DIR=$DESTDIR/var/lib/hyprlogin
-CONF=$DESTDIR/etc/sddm.conf.d/20-hyprlogin.conf
+CONF=$DESTDIR/etc/sddm.conf.d/90-hyprlogin.conf
+OLD_CONF=$DESTDIR/etc/sddm.conf.d/20-hyprlogin.conf  # its name before; Ubuntu's 50-ubuntu-budgie.conf won over it
 WESTON_INI=$DESTDIR/etc/sddm/hyprlogin-weston.ini
 ICONS=$DESTDIR/var/lib/AccountsService/icons
 FONTS=(JetBrainsMonoNerdFont-Regular.ttf JetBrainsMonoNerdFont-Bold.ttf JetBrainsMonoNerdFont-Light.ttf)
@@ -31,7 +32,7 @@ while (($#)); do
     --dry-run) DRY=1 ;;
     --no-activate) ACTIVATE=0 ;;
     --uninstall) UNINSTALL=1 ;;
-    --keymap) KEYMAP=${2:?--keymap needs a layout, e.g. br}; shift ;;
+    --keymap) KEYMAP=${2:?--keymap needs a layout, e.g. br or us:intl}; shift ;;
     --keymap=*) KEYMAP=${1#*=} ;;
     -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
@@ -57,7 +58,7 @@ fi
 
 if ((UNINSTALL)); then
   run rm -rf "$THEME_DIR" "$STATE_DIR"
-  run rm -f "$CONF" "$WESTON_INI"
+  run rm -f "$CONF" "$OLD_CONF" "$WESTON_INI"
   as_user rm -f "$LINK_HOME/.config/omarchy/hooks/theme-set.d/hyprlogin" "$LINK_HOME/.local/bin/hyprlogin"
   echo "hyprlogin removed; SDDM uses the theme from the remaining /etc/sddm.conf.d files at the next login"
   exit 0
@@ -96,7 +97,7 @@ as_user mkdir -p "$LINK_HOME/.config/omarchy/hooks/theme-set.d" "$LINK_HOME/.loc
 as_user ln -sfn "$HERE/hyprlogin" "$LINK_HOME/.config/omarchy/hooks/theme-set.d/hyprlogin"
 as_user ln -sfn "$HERE/hyprlogin" "$LINK_HOME/.local/bin/hyprlogin"
 
-# 6. make it the active theme (a conf.d file that sorts after 10-hyprland.conf, so it wins)
+# 6. make it the active theme (a conf.d file that sorts last, so it wins)
 if ((ACTIVATE)) || [[ -n $KEYMAP ]]; then
   run install -d -m 755 "$(dirname "$CONF")"
   {
@@ -108,10 +109,11 @@ if ((ACTIVATE)) || [[ -n $KEYMAP ]]; then
   } > "${TMPDIR:-/tmp}/hyprlogin.conf.$$"
   run install -m 644 "${TMPDIR:-/tmp}/hyprlogin.conf.$$" "$CONF"
   rm -f "${TMPDIR:-/tmp}/hyprlogin.conf.$$"
+  if [[ -e $OLD_CONF ]]; then run rm -f "$OLD_CONF"; fi
 fi
 if [[ -n $KEYMAP ]]; then
   run install -d -m 755 "$(dirname "$WESTON_INI")"
-  printf '[keyboard]\nkeymap_layout=%s\n' "$KEYMAP" > "${TMPDIR:-/tmp}/hyprlogin-weston.$$"
+  printf '[keyboard]\nkeymap_layout=%s\n' "${KEYMAP/:/$'\nkeymap_variant='}" > "${TMPDIR:-/tmp}/hyprlogin-weston.$$"
   run install -m 644 "${TMPDIR:-/tmp}/hyprlogin-weston.$$" "$WESTON_INI"
   rm -f "${TMPDIR:-/tmp}/hyprlogin-weston.$$"
 fi

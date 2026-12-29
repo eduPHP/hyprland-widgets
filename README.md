@@ -21,6 +21,7 @@ same JetBrainsMono Nerd Font, same 1px frame, keyboard-first everywhere.
 | 🎨 | [`hypr-ui`](hypr-ui) | the shared design system: `tokens.json` → GTK CSS + Python helpers + a QML singleton | Python build script |
 | 🖼️ | [`hyprtheme`](hyprtheme) | theme picker: previews a theme and its wallpapers inside itself, fuzzy search, dark/light/favorite filters, undo after applying | GTK4 + gtk4-layer-shell |
 | 🔔 | [`hyprbell`](hyprbell) | notification history: every notification logged with its time, in a panel at the right edge, grouped by day, filter by app, search, open, copy; mako's popups stay as they are | GTK4 + gtk4-layer-shell, D-Bus monitor |
+| ⌨️ | [`hyprkeys`](hyprkeys) | the common shortcuts on the empty desktop: shows up when nothing is open, reads your real keybindings, rows are clickable, gone when a window opens | GTK4 + gtk4-layer-shell |
 | 🚀 | [`hyprmenu`](hyprmenu) | start menu on Super+Space: most-used apps by focus time, the Omarchy menu, search over both, power row | GTK4 + gtk4-layer-shell |
 | 🔐 | [`hyprlogin`](hyprlogin) | SDDM login screen laid out like the lock screen: clock, avatar and password field on the blurred wallpaper, session and power below; follows the Omarchy theme | SDDM theme (QML, Qt 6) |
 | 🔒 | [`hyprlock-theme`](hyprlock-theme) | hyprlock lock screen to match hyprlogin: the same clock and avatar over a lightly blurred wallpaper, the field straight on the wallpaper, caps/checking/wrong-password states; follows the Omarchy theme | hyprlock config generator (Python) |
@@ -30,6 +31,7 @@ same JetBrainsMono Nerd Font, same 1px frame, keyboard-first everywhere.
 
 <table>
 <tr><td colspan="3"><img src="docs/screenshots/hyprmenu.png" alt="hyprmenu start menu: most-used apps grid, the Omarchy menu and the power row"></td></tr>
+<tr><td colspan="3"><img src="docs/screenshots/hyprkeys.png" alt="hyprkeys: a card on the empty desktop with the keys to open things, handle windows and open the panels"></td></tr>
 <tr><td colspan="3"><img src="docs/screenshots/hyprlogin.png" alt="hyprlogin SDDM login screen: clock, date, avatar and password field over the blurred Tokyo Night wallpaper"></td></tr>
 <tr><td colspan="3"><img src="docs/screenshots/hyprlock.png" alt="hyprlock-theme lock screen: clock, date, avatar, name and password field over the lightly blurred Tokyo Night wallpaper"></td></tr>
 <tr><td colspan="3"><img src="docs/screenshots/hyprtheme.png" alt="hyprtheme picker: Omarchy themes as wallpaper previews with their colour palettes"></td></tr>
@@ -63,6 +65,8 @@ same JetBrainsMono Nerd Font, same 1px frame, keyboard-first everywhere.
   and avatar (`hyprlock-theme/install.sh` once, no root; it backs up your old `hyprlock.conf`).
 - **A start menu.** Super+Space opens [`hyprmenu`](hyprmenu): your most-used apps (by time in focus), the
   Omarchy menu, and a search over both. Super+Alt+Space opens it on the menu side.
+- **Shortcuts where you need them.** With nothing open, [`hyprkeys`](hyprkeys) shows the most common keys on the
+  wallpaper, as they are bound on this computer.
 - **Notification history.** Super+Ctrl+N or the bell next to the clock opens [`hyprbell`](hyprbell): every
   notification from the last 30 days with its time, even the ones do-not-disturb silenced.
 - **One at a time.** Opening any popover closes the others (`hypr-ui/bin/hypr-ui-solo`).
@@ -71,8 +75,42 @@ same JetBrainsMono Nerd Font, same 1px frame, keyboard-first everywhere.
 
 ## Install
 
-This runs on Ubuntu 26.04 with Hyprland 0.53 and waybar, set up in the style of
-[Omarchy](https://github.com/basecamp/omarchy). It should work on any Hyprland setup with these packages:
+On a stock **Ubuntu 26.04** (the normal GNOME one is fine), in a terminal:
+
+```bash
+wget -qO- https://raw.githubusercontent.com/eduPHP/hyprland-widgets/main/install.sh | bash
+```
+
+It asks for your password once, then installs Hyprland, waybar and every dependency, the widgets, the
+themes, the lock screen and the login screen. Restart when it says so: the new login screen opens Hyprland,
+and the empty desktop shows the keys to start with. Super+Space opens the start menu.
+
+- **GNOME stays.** It is still in the login screen's session list. Packages are only added, never removed.
+- **Already on Hyprland?** Your config is kept. The installer adds one `source` line to `hyprland.conf`, puts the
+  modules in your waybar (the clock, network and volume modules give them their place), and leaves alone every key that
+  already does something else. Each file it touches gets a `.bak.hyprland-widgets.<date>` copy first, and your login screen
+  stays as it is.
+- **Run it again** whenever you like: it only does what is missing.
+- **Undo it** with `./install.sh --uninstall`: the previous login screen and configs come back, the apt packages stay.
+
+| option | |
+|---|---|
+| `--theme NAME` | start with another of Omarchy's themes (default `tokyo-night`) |
+| `--keep-login` | keep the current login screen (GDM); pick Hyprland there |
+| `--no-bluetooth` | skip hyprbt, the only part that has to be compiled |
+| `--hyprspot` | also install the Spotify mini player |
+| `--dry-run` | say what it would do, change nothing |
+| `--uninstall` | go back |
+
+Options go after `bash -s --`: `… | bash -s -- --theme gruvbox`.
+
+What it can't do for you: Quickshell, which hyprbt runs on, isn't packaged for Ubuntu, so it is compiled on your
+computer; Google Calendar and Calendly need you to sign in ([hyprcal](hyprcal)); hyprspot needs Spotify Premium and
+your own keys ([eduPHP/hyprspot](https://github.com/eduPHP/hyprspot)). It is for amd64 only.
+
+### By hand
+
+On another distribution, or to pick only some of the widgets: they should work on any Hyprland setup with these packages.
 
 ```bash
 sudo apt install python3-gi gir1.2-gtk-4.0 libgtk4-layer-shell0 gir1.2-gtk4layershell-1.0 \
@@ -88,7 +126,7 @@ It also links the [`hyprtheme`](hyprtheme) picker (`webp-pixbuf-loader` lets it 
 git clone https://github.com/eduPHP/hyprland-widgets.git ~/code/hyprland-widgets
 cd ~/code/hyprland-widgets
 ln -s "$PWD/hypr-ui" ~/.config/hypr-ui
-for w in wifi-widget sound-widget hyprcal hyprpower hyprmenu hyprbell; do ln -s "$PWD/$w/$w" ~/.local/bin/$w; done
+for w in wifi-widget sound-widget hyprcal hyprpower hyprmenu hyprbell hyprkeys; do ln -s "$PWD/$w/$w" ~/.local/bin/$w; done
 ln -s "$PWD/hyprbt" ~/.config/quickshell/hyprbt
 ```
 
@@ -102,6 +140,7 @@ exec-once = hyprpower --daemon
 exec-once = hyprtheme --daemon
 exec-once = hyprmenu --daemon
 exec-once = hyprbell --daemon
+exec-once = hyprkeys --daemon
 exec-once = qs -c hyprbt -d
 ```
 
@@ -124,6 +163,7 @@ from `~/.config/<widget>/` at runtime, and `.gitignore` blocks env, key, token a
 `tools/screenshots/` regenerates every image here from demo data:
 `wifi_demo.py` fakes NetworkManager, VPN and DNS, `hyprcal_demo.py` writes fake calendars,
 `capture.sh` grabs a popover, and `compose.py` trims, rounds and lays the images out.
+The hyprkeys one is the first login after a fresh install.
 
 ## License
 
