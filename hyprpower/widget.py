@@ -520,6 +520,7 @@ class Panel(Gtk.ApplicationWindow):
                     self.bar, self.spark,
                     hbox(0, label("3 h ago", "axis", hexpand=True), label("now", "axis", xalign=1.0)))
         hero.add_css_class("card")
+        self.battery_only = [hero]  # what makes no sense on a computer without a battery
         page.append(hero)
 
         # stats
@@ -531,6 +532,7 @@ class Panel(Gtk.ApplicationWindow):
             cell.add_css_class("stat")
             grid.attach(cell, i, 0, 1, 1)
             self.stats[key] = (v, s)
+        self.battery_only.append(grid)
         page.append(grid)
 
         # who is using the battery (only while unplugged)
@@ -590,8 +592,9 @@ class Panel(Gtk.ApplicationWindow):
                            button("−", "step", lambda: self.step_thr(0, -5)), self.end_l,
                            button("+", "step", lambda: self.step_thr(0, 5)))
         self.custom.add_css_class("custom")
-        page.append(vbox(6, section("charging", label("dell charge_types", "section-meta")),
-                         self.charges, self.charge_hint, self.custom))
+        self.charging = vbox(6, section("charging", label("dell charge_types", "section-meta")),
+                             self.charges, self.charge_hint, self.custom)
+        page.append(self.charging)
 
         # automation
         self.awake_row = SwitchRow(G["coffee"], "keep awake", "stop hypridle · no dim, no lock", self.set_awake)
@@ -723,7 +726,8 @@ class Panel(Gtk.ApplicationWindow):
         if self.tab == "power":
             self.app_icon.set_text(G["charging"] if b.state == "charging" else G["bat"])
             self.title.set_text("power")
-            self.subtitle.set_text(f"BAT0 · {self.prof} · {b.state.replace('-', ' ')}")
+            self.subtitle.set_text(f"{be.BAT.name} · {self.prof} · {b.state.replace('-', ' ')}" if b.present
+                                   else f"no battery · {self.prof}")
         else:
             self.app_icon.set_text(G["monitor"])
             self.title.set_text("display")
@@ -737,6 +741,9 @@ class Panel(Gtk.ApplicationWindow):
 
     def render_power(self, d: dict):
         b = self.bat
+        for w in (*self.battery_only, self.follow_row):
+            w.set_visible(b.present)
+        self.charging.set_visible(bool(b.charge_types))
         self.pct.set_text(f"{b.pct}%")
         for c in ("c-green", "c-amber", "c-red", "c-blue"):
             self.state_l.remove_css_class(c)

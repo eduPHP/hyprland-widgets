@@ -37,10 +37,11 @@ client_file = "~/.config/hyprcal/google-client.json"
 #   id  = Google Calendar API id (list them with `hyprcal google ls`); needs `hyprcal auth google`
 #   ics = the calendar's "secret address in iCal format" (or a local .ics file); no sign-in needed
 # color is a hypr-ui colour: blue | cyan | purple | green | amber | orange | red
-[[google.calendars]]
-name  = "personal"
-id    = "primary"
-color = "blue"
+# Take the # away to use it:
+# [[google.calendars]]
+# name  = "personal"
+# id    = "primary"
+# color = "blue"
 
 # [[google.calendars]]
 # name  = "family"

@@ -1,0 +1,46 @@
+// The bar, written once by hyprland-widgets' install.sh. It is yours to edit from now on.
+{
+  "include": ["~/.config/waybar/hyprland-widgets.jsonc"],
+  "reload_style_on_change": true,
+  "layer": "top",
+  "position": "top",
+  "spacing": 0,
+  "height": 26,
+  "modules-left": ["custom/menu", "hyprland/workspaces"],
+  "modules-center": ["custom/hyprcal", "custom/hyprbell"],
+  "modules-right": ["tray", "bluetooth", "custom/wifi", "custom/mic", "custom/sound", "cpu", "battery"],
+  "custom/menu": {
+    "format": "\uf31b",
+    "on-click": "$HOME/.local/bin/hyprmenu",
+    "on-click-right": "alacritty",
+    "tooltip-format": "Start menu\n\nSuper + Space"
+  },
+  "hyprland/workspaces": {
+    "on-click": "activate",
+    "format": "{icon}",
+    "format-icons": { "10": "0", "active": "\udb85\udcfb" },
+    "persistent-workspaces": { "1": [], "2": [], "3": [], "4": [], "5": [] }
+  },
+  "cpu": { "interval": 5, "format": "\udb80\udf5b", "on-click": "alacritty --class btop -e btop" },
+  "battery": {
+    "format": "{icon}",
+    "format-plugged": "\udb81\udea5",
+    "tooltip-format-plugged": "Plugged in, holding {capacity}% (charge limit)",
+    "format-icons": {
+      "charging": ["\udb82\udc9c", "\udb80\udc86", "\udb80\udc87", "\udb80\udc88", "\udb82\udc9d", "\udb80\udc89", "\udb82\udc9e", "\udb80\udc8a", "\udb80\udc8b", "\udb80\udc85"],
+      "default": ["\udb80\udc7a", "\udb80\udc7b", "\udb80\udc7c", "\udb80\udc7d", "\udb80\udc7e", "\udb80\udc7f", "\udb80\udc80", "\udb80\udc81", "\udb80\udc82", "\udb80\udc79"]
+    },
+    "tooltip-format-discharging": "{power:>1.0f}W↓ {capacity}%",
+    "tooltip-format-charging": "{power:>1.0f}W↑ {capacity}%",
+    "interval": 5,
+    "states": { "warning": 20, "critical": 10 }
+  },
+  "bluetooth": {
+    "format": "\udb80\udcaf",
+    "format-disabled": "\udb80\udcb2",
+    "format-connected": "\udb80\udcb1",
+    "tooltip-format": "Devices connected: {num_connections}",
+    "on-click-right": "blueman-manager"
+  },
+  "tray": { "icon-size": 12, "spacing": 10 }
+}

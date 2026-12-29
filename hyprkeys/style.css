@@ -1,0 +1,25 @@
+/* hyprkeys: only what is specific to the empty-desktop card.
+ * Colours, the frame, header, rows and key caps come from the shared hypr-ui stylesheet,
+ * loaded first by hypr_ui.load_css. */
+
+.keys-card { padding: 16px 18px 14px; }
+.keys-card .section { padding: 0 8px 5px; }
+
+.keys-card .row { padding: 5px 8px; }
+.keys-card .row:not(.click):hover { background: none; }
+.row-icon { color: @muted; font-size: 14px; min-width: 18px; }
+.keys-card .row.click:hover .row-icon { color: @blue; }
+.row-text { margin-right: 18px; }
+
+/* read from a distance, so the caps are bigger than a footer hint's */
+.keys-card .key {
+  background: @raised;
+  border: 1px solid @line;
+  border-bottom: 2px solid @line;
+  border-radius: 5px;
+  padding: 1px 7px;
+  font-size: 11px;
+}
+
+tooltip { background: @raised; border: 1px solid @line; border-radius: 7px; }
+tooltip label { color: @fg; }

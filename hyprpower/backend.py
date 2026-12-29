@@ -13,9 +13,17 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 PS = Path("/sys/class/power_supply")
-BAT = PS / "BAT0"
-BACKLIGHT = Path("/sys/class/backlight/intel_backlight")
-KBD = Path("/sys/class/leds/dell::kbd_backlight")
+
+
+def first(folder: str, pattern: str) -> Path | None:
+    return next(iter(sorted(Path(folder).glob(pattern))), None)
+
+
+# names differ between computers: BAT0 or BAT1, intel_backlight or amdgpu_bl1, dell:: or tpacpi::kbd_backlight
+BAT = first("/sys/class/power_supply", "BAT*") or PS / "BAT0"
+BACKLIGHT = (first("/sys/class/backlight", "intel_backlight") or first("/sys/class/backlight", "*")
+             or Path("/sys/class/backlight/intel_backlight"))
+KBD = first("/sys/class/leds", "*kbd_backlight") or Path("/sys/class/leds/dell::kbd_backlight")
 HISTORY = Path("/var/lib/upower")
 RUN = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp"))
 STATE = Path.home() / ".config/hyprpower/state.json"
@@ -96,7 +104,7 @@ class Battery:
 
 
 def _upower() -> dict[str, str]:
-    out = sh("upower", "-i", "/org/freedesktop/UPower/devices/battery_BAT0")
+    out = sh("upower", "-i", "/org/freedesktop/UPower/devices/battery_" + BAT.name)
     d: dict[str, str] = {}
     for line in out.splitlines():
         if ":" in line and not line.startswith(" " * 4 + "1"):
@@ -116,12 +124,16 @@ def power_source() -> str:
     for p in PS.iterdir() if PS.exists() else []:
         if p.name.startswith("ucsi") and read(p / "online") == "1":
             return "usb-c pd" if "PD" in read(p / "usb_type") else "usb-c"
-    return "ac" if read(PS / "AC/online") == "1" else "battery"
+    if not BAT.exists():  # a desktop computer
+        return "ac"
+    mains = [p for p in PS.iterdir() if read(p / "type") == "Mains"]  # AC, ADP1, ACAD...
+    return "ac" if any(read(p / "online") == "1" for p in mains) else "battery"
 
 
 def battery() -> Battery:
     b = Battery()
     if not BAT.exists():
+        b.source = power_source()
         return b
     u = _upower()
     b.present = True

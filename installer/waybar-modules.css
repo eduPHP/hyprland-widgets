@@ -1,0 +1,29 @@
+/* hyprland-widgets: the modules' style, imported by style.css. Written by its install.sh, which
+ * rewrites this file; your own style.css comes after it, so your rules win. */
+@import url("file://@THEME@/waybar.css");
+
+#custom-hyprcal { padding: 0 7px; margin: 3px 0 3px 4px; border-radius: 5px; }
+#custom-hyprcal.open { background-color: alpha(@accent, 0.18); color: @accent; }
+#custom-hyprcal.soon { color: @yellow; }
+
+#custom-hyprbell { padding: 0 7px; margin: 3px 0 3px 2px; border-radius: 5px; }
+#custom-hyprbell.unread { color: @accent; }
+#custom-hyprbell.dnd { color: @yellow; }
+#custom-hyprbell.open { background-color: alpha(@accent, 0.18); color: @accent; }
+
+#custom-wifi { padding: 0 7px; margin: 3px 4px; border-radius: 5px; }
+#custom-wifi.connected { color: @foreground; }
+#custom-wifi.open { background-color: alpha(@accent, 0.18); color: @accent; }
+#custom-wifi.weak { color: @yellow; }
+#custom-wifi.associating { color: @muted; }
+#custom-wifi.disconnected { background-color: alpha(@red, 0.15); color: @red; }
+#custom-wifi.off { color: @faint; }
+
+#custom-sound, #custom-mic { padding: 0 7px; margin: 3px 2px; border-radius: 5px; }
+#custom-sound.on { color: @foreground; }
+#custom-sound.open { background-color: alpha(@accent, 0.18); color: @accent; }
+#custom-sound.muted { color: @red; }
+#custom-mic.idle { color: @muted; }
+#custom-mic.live { background-color: alpha(@orange, 0.15); color: @orange; }
+#custom-mic.muted { color: @faint; }
+#custom-mic.open { background-color: alpha(@orange, 0.15); }

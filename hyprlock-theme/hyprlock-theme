@@ -384,7 +384,8 @@ def cmd_check(args) -> int:
     need(HYPR_UI_THEME.exists(), "hypr-ui theme colours (~/.local/state/hypr-ui/theme.json)",
          "omarchy-theme set <theme> (tokens.json is used meanwhile)")
     need(WALLPAPER.exists(), "current wallpaper (~/.config/omarchy/current/background)", "omarchy-theme set <theme>")
-    need((HOME / ".face").exists(), "~/.face (the avatar)", "put a square picture of you at ~/.face")
+    if not (HOME / ".face").exists():
+        print("  note  no ~/.face: your initial is shown instead of a picture")
     conf = HOME / ".config/hypr/hyprlock.conf"
     wired = conf.exists() and "hyprlock-theme" in conf.read_text()
     print("installed:")

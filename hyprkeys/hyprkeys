@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""hyprkeys: the common shortcuts on an empty desktop (hypr-ui look). When nothing is open on the
+workspace you are looking at, a card on the wallpaper shows the keys that get you going; it goes
+away as soon as a window opens.
+
+  hyprkeys --daemon        run the resident process (Hyprland exec-once)
+  hyprkeys off | on        stop / start showing the card, for good
+  hyprkeys toggle          the same, flipping it
+  hyprkeys list            print the shortcuts in the terminal
+  hyprkeys quit            stop the daemon
+"""
+
+import json
+import os
+import socket
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(os.path.realpath(__file__)).parent
+sys.path.insert(0, str(HERE))
+RUN = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp"))
+SOCK = RUN / "hyprkeys.sock"
+STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "hyprkeys/state.json"
+LAYER_SHELL = "/usr/lib/x86_64-linux-gnu/libgtk4-layer-shell.so.0"
+
+
+def send(cmd: str) -> bool:
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+        try:
+            s.connect(str(SOCK))
+            s.sendall(cmd.encode())
+            return True
+        except OSError:
+            return False
+
+
+def daemon():
+    # gtk4-layer-shell must be loaded before libwayland-client
+    if LAYER_SHELL not in os.environ.get("LD_PRELOAD", ""):
+        os.environ["LD_PRELOAD"] = ":".join(filter(None, [LAYER_SHELL, os.environ.get("LD_PRELOAD")]))
+        os.execv(sys.executable, [sys.executable, os.path.realpath(__file__), *sys.argv[1:]])
+    if send("ping"):
+        sys.exit("hyprkeys daemon already running")
+    import widget
+
+    widget.main(SOCK, STATE)
+
+
+def enabled() -> bool:
+    try:
+        return json.loads(STATE.read_text()).get("enabled", True)
+    except (OSError, ValueError, AttributeError):
+        return True
+
+
+def set_enabled(on: bool):
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(json.dumps({"enabled": on}) + "\n")
+    if not send("refresh") and on:
+        subprocess.Popen([sys.executable, os.path.realpath(__file__), "--daemon"], start_new_session=True,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def show_list():
+    import binds
+
+    for section, rows in binds.rows(binds.query("binds")):
+        print(section)
+        for r in rows:
+            print(f"  {' + '.join(r.keys):<28} {r.text}")
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "--daemon":
+        daemon()
+    elif cmd in ("on", "off", "toggle"):
+        set_enabled({"on": True, "off": False}.get(cmd, not enabled()))
+    elif cmd == "list":
+        show_list()
+    elif cmd == "quit":
+        send("quit")
+    else:
+        print(__doc__)
+        sys.exit(0 if cmd in ("-h", "--help") else 2)
+
+
+if __name__ == "__main__":
+    main()
