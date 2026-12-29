@@ -23,7 +23,7 @@ same JetBrainsMono Nerd Font, same 1px frame, keyboard-first everywhere.
 | 🔔 | [`hyprbell`](hyprbell) | notification history: every notification logged with its time, in a panel at the right edge, grouped by day, filter by app, search, open, copy; mako's popups stay as they are | GTK4 + gtk4-layer-shell, D-Bus monitor |
 | 🚀 | [`hyprmenu`](hyprmenu) | start menu on Super+Space: most-used apps by focus time, the Omarchy menu, search over both, power row | GTK4 + gtk4-layer-shell |
 | 🔐 | [`hyprlogin`](hyprlogin) | SDDM login screen laid out like the lock screen: clock, avatar and password field on the blurred wallpaper, session and power below; follows the Omarchy theme | SDDM theme (QML, Qt 6) |
-| 🔒 | [`hyprlock-theme`](hyprlock-theme) | hyprlock lock screen to match hyprlogin: the same clock, blurred wallpaper and avatar, the field straight on the wallpaper, caps/checking/wrong-password states; follows the Omarchy theme | hyprlock config generator (Python) |
+| 🔒 | [`hyprlock-theme`](hyprlock-theme) | hyprlock lock screen to match hyprlogin: the same clock and avatar over a lightly blurred wallpaper, the field straight on the wallpaper, caps/checking/wrong-password states; follows the Omarchy theme | hyprlock config generator (Python) |
 | 🖌️ | [`omarchy-theme`](omarchy-theme) | Omarchy's themes without Omarchy: one command restyles the wallpaper, borders, waybar, mako, fuzzel, terminal, btop, Neovim and every widget here, live | Python |
 
 ## Gallery
@@ -31,7 +31,7 @@ same JetBrainsMono Nerd Font, same 1px frame, keyboard-first everywhere.
 <table>
 <tr><td colspan="3"><img src="docs/screenshots/hyprmenu.png" alt="hyprmenu start menu: most-used apps grid, the Omarchy menu and the power row"></td></tr>
 <tr><td colspan="3"><img src="docs/screenshots/hyprlogin.png" alt="hyprlogin SDDM login screen: clock, date, avatar and password field over the blurred Tokyo Night wallpaper"></td></tr>
-<tr><td colspan="3"><img src="docs/screenshots/hyprlock.png" alt="hyprlock-theme lock screen: clock, date, avatar, name and password field over the blurred Tokyo Night wallpaper"></td></tr>
+<tr><td colspan="3"><img src="docs/screenshots/hyprlock.png" alt="hyprlock-theme lock screen: clock, date, avatar, name and password field over the lightly blurred Tokyo Night wallpaper"></td></tr>
 <tr><td colspan="3"><img src="docs/screenshots/hyprtheme.png" alt="hyprtheme picker: Omarchy themes as wallpaper previews with their colour palettes"></td></tr>
 <tr>
 <td width="33%"><img src="docs/screenshots/wifi.png" alt="wifi tab: connected network card with throughput graph and the list of nearby networks"></td>
